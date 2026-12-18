@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "next dev",
-    "build": "next build",
+    "build": "node -e \"const fs=require('fs'),cp=require('child_process');if(process.env.VERCEL||process.env.CI||!fs.existsSync('node_modules/.prisma/client')){cp.execSync('npx prisma generate',{stdio:'inherit'})}\" && next build",
     "start": "next start",
     "lint": "eslint"
   },
