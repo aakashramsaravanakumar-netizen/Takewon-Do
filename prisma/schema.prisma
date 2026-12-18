@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  memberId      String   @unique
+  fullName      String
+  email         String   @unique
+  passwordHash  String
+  role          String   @default("member") // "member" | "admin"
+  dobOrAge      String
+  gender        String
+  phone         String
+  address       String
+  beltRank      String   @default("White Belt")
+  trainingType  String   @default("Regular Class")
+  disciplines   String   @default("[]") // JSON string array
+  status        String   @default("Active") // "Active" | "Inactive"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  registrations CompetitionRegistration[]
+}
+
+model Competition {
+  id            String   @id @default(cuid())
+  title         String
+  level         String   // "Seminars" | "District Level" | "State Level" | "South Zone" | "National Level" | "International Level"
+  date          String
+  location      String
+  description   String
+  categories    String   @default("[]") // JSON string array
+  status        String   @default("Open") // "Open" | "Closed"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  registrations CompetitionRegistration[]
+}
+
+model CompetitionRegistration {
+  id             String   @id @default(cuid())
+  userId         String
+  competitionId  String
+  eventCategory  String
+  weightAgeGroup String
+  notes          String?
+  status         String   @default("Pending") // "Pending" | "Approved" | "Rejected"
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, competitionId, eventCategory])
+}
+
+model TrainingInquiry {
+  id                String   @id @default(cuid())
+  organizationName  String
+  contactPerson     String
+  phone             String
+  email             String
+  programType       String
+  preferredSchedule String
+  message           String
+  status            String   @default("New") // "New" | "Contacted" | "Scheduled"
+  createdAt         DateTime @default(now())
+}

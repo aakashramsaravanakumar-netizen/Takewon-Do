@@ -1,26 +1,40 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-kr: var(--font-kr);
+
+  --color-ntf-teal: #1A6B5C;
+  --color-ntf-teal-light: #2A9D8F;
+  --color-ntf-crimson: #D62839;
+  --color-ntf-crimson-bright: #E63946;
+  --color-ntf-charcoal: #111827;
+  --color-ntf-gold: #D4AF37;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: #ffffff;
+    color: #111827;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display), system-ui, sans-serif;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Subtle martial arts tatami / dojang grid texture */
+.bg-dojang-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-light-grid {
+  background-image:
+    linear-gradient(to right, rgba(26, 107, 92, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(26, 107, 92, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
