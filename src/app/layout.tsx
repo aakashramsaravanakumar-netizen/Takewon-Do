@@ -5,6 +5,7 @@ import {
   Noto_Sans_KR,
 } from "next/font/google";
 import "./globals.css";
+import { TaekwondoBackdrop } from "@/components/TaekwondoBackdrop";
 
 const barlowCondensed = Barlow_Condensed({
   variable: "--font-display",
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${barlowCondensed.variable} ${jakartaSans.variable} ${notoSansKr.variable} scroll-smooth antialiased`}
     >
       <body className="min-h-screen flex flex-col bg-white text-gray-900 font-sans selection:bg-[#1A6B5C] selection:text-white">
+        <TaekwondoBackdrop />
         {children}
       </body>
     </html>

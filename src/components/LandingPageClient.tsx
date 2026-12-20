@@ -37,8 +37,10 @@ import {
   Zap,
 } from "lucide-react";
 import { HeroGraphic } from "./HeroGraphic";
+import { HeroBackground } from "./HeroBackground";
 import { AnimatedCounter } from "./AnimatedCounter";
 import { NtfLogo } from "./NtfLogo";
+import PhotoSlider from "./PhotoSlider";
 import {
   ANNUAL_EVENTS_TIERS,
   DISCIPLINES,
@@ -109,7 +111,6 @@ export function LandingPageClient({ competitions }: LandingPageClientProps) {
     offset: ["start start", "end start"],
   });
   const heroParallaxY = useTransform(scrollYProgress, [0, 1], [0, 85]);
-  const heroBgY = useTransform(scrollYProgress, [0, 1], [0, 140]);
 
   const [selectedDiscipline, setSelectedDiscipline] =
     useState<DisciplineDetail | null>(null);
@@ -179,13 +180,48 @@ export function LandingPageClient({ competitions }: LandingPageClientProps) {
         ref={heroRef}
         className="relative bg-[#111827] text-white overflow-hidden pt-12 pb-20 lg:py-24"
       >
-        {/* Parallax atmospheric glow & dojang grid */}
-        <motion.div
-          style={{ y: heroBgY }}
-          className="absolute inset-0 bg-dojang-grid pointer-events-none"
-        />
-        <div className="absolute -top-28 -left-24 w-96 h-96 rounded-full bg-[#1A6B5C]/25 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-[30rem] h-[30rem] rounded-full bg-[#D62839]/20 blur-3xl pointer-events-none" />
+        {/* Dynamic animated teal-charcoal gradient mesh, crimson rising sun, embers, Hangul watermark & 45% contrast overlay */}
+        <HeroBackground />
+
+        {/* Animated Taekwon-Do Sine-Wave & Kinetic Kick Arcs in Hero Background */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 520"
+          className="absolute inset-x-0 bottom-0 w-full h-72 opacity-20 pointer-events-none z-[2]"
+          preserveAspectRatio="none"
+        >
+          <motion.path
+            d="M0,360 C240,260 480,460 720,340 C960,220 1200,420 1440,300"
+            fill="none"
+            stroke="#2A9D8F"
+            strokeWidth="2.5"
+            initial={{ pathLength: 0.2, opacity: 0.3 }}
+            animate={{
+              d: [
+                "M0,360 C240,260 480,460 720,340 C960,220 1200,420 1440,300",
+                "M0,320 C240,420 480,240 720,360 C960,440 1200,260 1440,340",
+                "M0,360 C240,260 480,460 720,340 C960,220 1200,420 1440,300",
+              ],
+              pathLength: 1,
+              opacity: 0.7,
+            }}
+            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.path
+            d="M0,410 C320,310 560,490 880,360 C1120,260 1280,450 1440,360"
+            fill="none"
+            stroke="#D62839"
+            strokeWidth="2"
+            animate={{
+              d: [
+                "M0,410 C320,310 560,490 880,360 C1120,260 1280,450 1440,360",
+                "M0,370 C320,460 560,300 880,400 C1120,470 1280,310 1440,410",
+                "M0,410 C320,310 560,490 880,360 C1120,260 1280,450 1440,360",
+              ],
+            }}
+            transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </svg>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -271,6 +307,35 @@ export function LandingPageClient({ competitions }: LandingPageClientProps) {
           </div>
         </div>
       </section>
+
+      {/* INTERACTIVE ITF BELT PROGRESSION STRIP */}
+      <div className="bg-[#0B1120] border-y border-white/10 py-4 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gray-400">
+            ITF Belt Path:
+          </span>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {[
+              { name: "White", meaning: "Innocence", cls: "bg-white text-gray-900 border-gray-300" },
+              { name: "Yellow", meaning: "Earth & Roots", cls: "bg-amber-400 text-gray-900 border-amber-500" },
+              { name: "Green", meaning: "Growth", cls: "bg-[#1A6B5C] text-white border-[#2A9D8F]" },
+              { name: "Blue", meaning: "Heaven & Reach", cls: "bg-blue-600 text-white border-blue-400" },
+              { name: "Red", meaning: "Danger & Control", cls: "bg-[#D62839] text-white border-[#E63946]" },
+              { name: "Black Dan", meaning: "Maturity & Mastery", cls: "bg-[#111827] text-[#D4AF37] border-[#D4AF37]" },
+            ].map((belt) => (
+              <motion.div
+                key={belt.name}
+                whileHover={{ scale: 1.08, y: -2 }}
+                className={`px-3 py-1 rounded-full border text-[11px] font-bold tracking-wider uppercase cursor-default transition-shadow hover:shadow-md ${belt.cls}`}
+                title={`${belt.name} Belt — ${belt.meaning}`}
+              >
+                {belt.name} <span className="opacity-75 font-medium hidden sm:inline">• {belt.meaning}</span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <PhotoSlider />
 
       {/* 2. TRAINING DISCIPLINES (INTERACTIVE GRID) */}
       <section id="disciplines" className="py-20 bg-white bg-light-grid">
@@ -452,6 +517,20 @@ export function LandingPageClient({ competitions }: LandingPageClientProps) {
         className="py-20 bg-[#111827] text-white relative overflow-hidden"
       >
         <div className="absolute inset-0 bg-dojang-grid opacity-70 pointer-events-none" />
+        {/* Animated Korean Hangul & Sine-Wave Watermark Backdrop */}
+        <motion.div
+          aria-hidden="true"
+          animate={{ x: [-20, 20, -20], opacity: [0.03, 0.06, 0.03] }}
+          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
+        >
+          <span
+            className="text-[12rem] sm:text-[18rem] font-black text-white whitespace-nowrap"
+            style={{ fontFamily: "var(--font-kr), sans-serif" }}
+          >
+            태권도
+          </span>
+        </motion.div>
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           {/* Animated Stat Counters */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">

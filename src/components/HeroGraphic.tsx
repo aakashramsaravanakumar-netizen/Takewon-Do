@@ -1,11 +1,75 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useState } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+
+const ITF_TENETS = [
+  { en: "COURTESY", ko: "예의" },
+  { en: "INTEGRITY", ko: "염치" },
+  { en: "PERSEVERANCE", ko: "인내" },
+  { en: "SELF-CONTROL", ko: "극기" },
+  { en: "INDOMITABLE SPIRIT", ko: "백절불굴" },
+];
 
 export function HeroGraphic() {
+  const [kickCount, setKickCount] = useState(0);
+  const [tenetIdx, setTenetIdx] = useState(0);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springX = useSpring(mouseX, { stiffness: 150, damping: 18 });
+  const springY = useSpring(mouseY, { stiffness: 150, damping: 18 });
+
+  const rotateY = useTransform(springX, [-0.5, 0.5], [-10, 10]);
+  const rotateX = useTransform(springY, [-0.5, 0.5], [10, -10]);
+  const kickShiftX = useTransform(springX, [-0.5, 0.5], [-12, 12]);
+  const kickShiftY = useTransform(springY, [-0.5, 0.5], [-8, 8]);
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  }
+
+  function handleMouseLeave() {
+    mouseX.set(0);
+    mouseY.set(0);
+  }
+
+  function triggerPowerKick() {
+    setKickCount((c) => c + 1);
+    setTenetIdx((idx) => (idx + 1) % ITF_TENETS.length);
+  }
+
+  const activeTenet = ITF_TENETS[tenetIdx];
+
   return (
-    <div className="relative w-full max-w-[480px] aspect-square mx-auto flex items-center justify-center select-none">
+    <motion.div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={triggerPowerKick}
+      style={{
+        rotateX,
+        rotateY,
+        transformPerspective: 900,
+      }}
+      className="relative w-full max-w-[480px] aspect-square mx-auto flex items-center justify-center select-none cursor-pointer group"
+      title="Click to execute Power Kick & cycle ITF Tenets"
+    >
+      {/* Interactive Kick Shockwave Ring on Click */}
+      <motion.div
+        key={`wave-${kickCount}`}
+        initial={{ scale: 0.7, opacity: kickCount > 0 ? 0.9 : 0 }}
+        animate={{ scale: 1.32, opacity: 0 }}
+        transition={{ duration: 0.75, ease: "easeOut" }}
+        className="absolute inset-6 rounded-full border-2 border-[#D4AF37] pointer-events-none"
+      />
+
       {/* Outer rotating geometric ring */}
       <motion.div
         animate={{ rotate: 360 }}
@@ -20,16 +84,25 @@ export function HeroGraphic() {
         className="absolute inset-10 rounded-full border border-[#2A9D8F]/35"
       />
 
-      {/* Crimson Rising Sun Motif */}
+      {/* Crimson Rising Sun Motif (gentle slow-loop pulse + click accent) */}
       <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative w-[78%] h-[78%] rounded-full bg-gradient-to-br from-[#E63946] via-[#D62839] to-[#8E111E] shadow-[0_0_90px_rgba(214,40,57,0.55)] flex items-center justify-center overflow-hidden"
+        initial={{ scale: 0.85, opacity: 0 }}
+        animate={{
+          scale: kickCount > 0 ? [1, 1.06, 1] : [1, 1.035, 1],
+          opacity: 1,
+        }}
+        transition={
+          kickCount > 0
+            ? { duration: 0.5, ease: "easeOut" }
+            : { duration: 6, repeat: Infinity, ease: "easeInOut" }
+        }
+        className="relative w-[78%] h-[78%] rounded-full bg-gradient-to-br from-[#E63946] via-[#D62839] to-[#8E111E] shadow-[0_0_95px_rgba(214,40,57,0.65)] group-hover:shadow-[0_0_125px_rgba(230,57,70,0.8)] transition-shadow flex items-center justify-center overflow-hidden"
       >
-        {/* Subtle sun rays */}
-        <div
-          className="absolute inset-0 opacity-20"
+        {/* Slowly spinning sun rays */}
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+          className="absolute -inset-6 opacity-20"
           style={{
             background:
               "repeating-conic-gradient(from 0deg, rgba(255,255,255,0.28) 0deg 8deg, transparent 8deg 24deg)",
@@ -39,18 +112,18 @@ export function HeroGraphic() {
         {/* Korean Characters 태권도 inside rising sun */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 0.92, y: 0 }}
+          animate={{ opacity: 0.94, y: 0 }}
           transition={{ delay: 0.35, duration: 0.6 }}
           className="absolute top-6 right-7 text-right pointer-events-none"
         >
           <span
-            className="block text-3xl sm:text-4xl font-black tracking-wider text-white/90 drop-shadow-md"
+            className="block text-3xl sm:text-4xl font-black tracking-wider text-white/95 drop-shadow-md"
             style={{ fontFamily: "var(--font-kr), sans-serif" }}
           >
             태권도
           </span>
           <span className="block text-[10px] uppercase tracking-[0.28em] text-amber-200 font-semibold">
-            ITF • EST. 1955
+            {activeTenet.ko} • {activeTenet.en}
           </span>
         </motion.div>
 
@@ -58,17 +131,19 @@ export function HeroGraphic() {
         <div className="absolute bottom-0 inset-x-0 h-14 bg-gradient-to-t from-[#111827]/75 to-transparent" />
       </motion.div>
 
-      {/* Bold Martial Arts High-Kick Silhouette SVG */}
+      {/* Bold Martial Arts High-Kick Silhouette SVG with interactive tilt & kick pulse */}
       <motion.svg
-        initial={{ x: -30, y: 20, opacity: 0, scale: 0.92 }}
-        animate={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-        transition={{ delay: 0.2, duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+        key={`kick-${kickCount}`}
+        style={{ x: kickShiftX, y: kickShiftY }}
+        initial={{ x: -20, y: 14, opacity: 0.8, scale: 0.95 }}
+        animate={{ x: 0, y: 0, opacity: 1, scale: [1, 1.04, 1] }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         viewBox="0 0 420 420"
         className="relative z-10 w-full h-full drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="Taekwon-Do High Kick Silhouette"
+        aria-label="Interactive Taekwon-Do High Kick Silhouette"
       >
         {/* Dynamic kinetic kick trail */}
         <motion.path
@@ -78,8 +153,8 @@ export function HeroGraphic() {
           strokeLinecap="round"
           strokeDasharray="10 10"
           initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 0.8 }}
-          transition={{ delay: 0.5, duration: 0.9 }}
+          animate={{ pathLength: 1, opacity: 0.9 }}
+          transition={{ duration: 0.65 }}
         />
 
         {/* High-Kick Martial Artist Silhouette (Dobok + Black Belt) */}
@@ -164,9 +239,9 @@ export function HeroGraphic() {
       >
         <span className="w-2.5 h-2.5 rounded-full bg-[#2A9D8F] animate-pulse" />
         <span className="text-xs font-bold tracking-widest uppercase text-white">
-          ITF UK Affiliated <span className="text-[#D4AF37]">MO#466</span>
+          Click For Kick FX • <span className="text-[#D4AF37]">MO#466</span>
         </span>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
